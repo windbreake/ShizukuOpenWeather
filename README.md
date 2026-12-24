@@ -75,8 +75,15 @@ Download the latest APK from [GitHub Releases](https://github.com/windbreake/Shi
 
 ### 2. Data Sources
 
+> **Recommended: [QWeather API](https://dev.qweather.com/)** — for the most complete experience (real-time weather, hourly & daily forecasts, optional air quality, and official severe weather alerts). Open-Meteo remains the default so the app works immediately without setup.
+>
+> - **QWeather Developer Platform**: https://dev.qweather.com/
+> - **QWeather API Documentation**: https://dev.qweather.com/en/docs/api/
+> - **API Host Configuration**: https://dev.qweather.com/en/docs/configuration/api-host/
+
+- **QWeather (recommended)**: Sign up at the [QWeather Developer Platform](https://dev.qweather.com/), create a project/credential to get your **API Key** and dedicated **API Host** (see the [API Host guide](https://dev.qweather.com/en/docs/configuration/api-host/) and [API docs](https://dev.qweather.com/en/docs/api/)), then enter them in **Settings → Weather Data Source**.
 - **Open-Meteo (default)**: No API key needed. Works immediately after launch.
-- **QWeather / OpenWeatherMap / WeatherAPI.com**: Open **Settings → Weather Data Source**, select your provider, and enter your API Key (plus API Host for QWeather). Keys are stored encrypted on-device and never leave it.
+- **OpenWeatherMap / WeatherAPI.com**: Open **Settings → Weather Data Source**, select your provider, and enter your API Key. Keys are stored encrypted on-device and never leave it.
 - **AMap Web API (optional)**: Enter a key in Settings to enhance Chinese district-level location search.
 
 For detailed field differences between providers, see [`docs/android-weather-providers.md`](docs/android-weather-providers.md).

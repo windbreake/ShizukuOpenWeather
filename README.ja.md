@@ -75,8 +75,15 @@ ShizukuOpenWeather/
 
 ### 2. データソース設定
 
+> **推奨：[和風天気（QWeather）API](https://dev.qweather.com/)** —— 実況・時間別/週間予報に加え、大気質や公式警報まで最も充実したデータを取得できます。アプリは初期状態で API キー不要の Open-Meteo を利用しますが、より充実した体験には和風天気の利用を推奨します。
+>
+> - **QWeather 開発者プラットフォーム**：https://dev.qweather.com/
+> - **QWeather API ドキュメント**：https://dev.qweather.com/en/docs/api/
+> - **API Host 設定ガイド**：https://dev.qweather.com/en/docs/configuration/api-host/
+
+- **QWeather（推奨）**：[QWeather 開発者プラットフォーム](https://dev.qweather.com/) でプロジェクトと認証情報を作成し、[API Host 設定ガイド](https://dev.qweather.com/en/docs/configuration/api-host/) および [API ドキュメント](https://dev.qweather.com/en/docs/api/) を参考に **API Key** と **API Host** を取得して、**設定 → 気象データソース** に入力してください。
 - **Open-Meteo（デフォルト）**：API キー不要ですぐに利用できます。
-- **QWeather / OpenWeatherMap / WeatherAPI.com**：**設定 → 気象データソース** から切り替え、API キー（QWeather は API Host も）を入力してください。キーは端末内に暗号化保存されます。
+- **OpenWeatherMap / WeatherAPI.com**：**設定 → 気象データソース** から切り替え、API キーを入力してください。キーは端末内に暗号化保存されます。
 - **AMap Web API（任意）**：設定すると中国国内の市区町村検索を補強できます。
 
 各データソースの対応項目の違いは [`docs/android-weather-providers.md`](docs/android-weather-providers.md) を参照してください。

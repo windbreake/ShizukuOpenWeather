@@ -75,8 +75,14 @@ ShizukuOpenWeather/
 
 ### 2. 配置数据源
 
+> **推荐使用：[和风天气 API](https://dev.qweather.com/)** —— 数据维度更完整（支持实况、逐小时与每日预报、可选空气质量及官方灾害预警）。应用默认使用免密 Open-Meteo，开箱即可体验；如需更佳体验，建议切换至和风天气。
+>
+> - **和风天气开放平台**：https://dev.qweather.com/
+> - **和风天气开发文档**：https://dev.qweather.com/docs/api/
+
+- **和风天气（推荐）**：前往 [和风天气开放平台](https://dev.qweather.com/) 注册并创建项目凭据，参考 [开发文档](https://dev.qweather.com/docs/api/) 获取 **API Key** 与专属 **API Host** 后，在 **设置 → 气象数据来源** 中填写。
 - **Open-Meteo（默认）**：无需任何 API Key，打开即可直接获取天气与空气质量。
-- **和风天气 / OpenWeatherMap / WeatherAPI.com**：在 **设置 → 气象数据来源** 中切换并填入对应的 API Key（和风天气需同时填写 API Host）。密钥仅加密保存在本机。
+- **OpenWeatherMap / WeatherAPI.com**：在 **设置 → 气象数据来源** 中切换并填入对应的 API Key。密钥仅加密保存在本机。
 - **高德 Web API（可选）**：填写后可增强国内区县级地点搜索精度。
 
 各数据源支持的字段差异详见 [`docs/android-weather-providers.md`](docs/android-weather-providers.md)。
