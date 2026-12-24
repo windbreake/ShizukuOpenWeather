@@ -1,6 +1,13 @@
 package app.weather.android
 
 import android.app.Application
+import android.net.Uri
+import androidx.core.graphics.drawable.toBitmap
+import coil.imageLoader
+import coil.request.ImageRequest
+import coil.request.SuccessResult
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.weather.android.data.WeatherRepository
@@ -15,6 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 
 enum class AppTab {
     WEATHER,
@@ -240,31 +248,80 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun updateSettings(settings: AppSettings) {
-        mutableState.update { it.copy(settings = settings) }
+    private var appearanceSaveJob: Job? = null
+    private val appearanceSaveMutex = kotlinx.coroutines.sync.Mutex()
+    private var backgroundImportJob: Job? = null
+
+    fun importBackground(uri: Uri) {
+        backgroundImportJob?.cancel()
+        backgroundImportJob = viewModelScope.launch {
+            try {
+                val context = getApplication<Application>()
+                val path = withContext(Dispatchers.IO) {
+                    val result = context.imageLoader.execute(
+                        ImageRequest.Builder(context).data(uri).size(1920, 1920)
+                            .allowHardware(false).build(),
+                    ) as? SuccessResult ?: error("Unable to load background image")
+                    val directory = java.io.File(context.filesDir, "backgrounds").apply { mkdirs() }
+                    val file = java.io.File(directory, "${java.util.UUID.randomUUID()}.jpg")
+                    try {
+                        file.outputStream().use { output ->
+                            check(result.drawable.toBitmap().compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, output))
+                        }
+                        Uri.fromFile(file).toString()
+                    } catch (error: Exception) {
+                        file.delete()
+                        throw error
+                    }
+                }
+                val current = mutableState.value.settings
+                updateSettings(current.copy(appearance = current.appearance.copy(backgroundImageUri = path)))
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                mutableState.update { it.copy(errorMessage = error.userMessage("背景图片加载失败")) }
+            }
+        }
     }
 
-    fun updateDashboardCards(cards: List<app.weather.android.model.DashboardCardId>) {
-        viewModelScope.launch {
-            val updated = mutableState.value.settings.copy(
-                appearance = mutableState.value.settings.appearance.withDashboardCards(cards),
-            )
-            mutableState.update { it.copy(settings = updated) }
+    fun updateSettings(settings: AppSettings) {
+        val previousAppearance = mutableState.value.settings.appearance
+        mutableState.update { it.copy(settings = settings) }
+        if (settings.appearance != previousAppearance) {
+            scheduleAppearanceSave()
+        }
+    }
+
+    private fun scheduleAppearanceSave() {
+        appearanceSaveJob?.cancel()
+        appearanceSaveJob = viewModelScope.launch {
+            delay(180)
             try {
-                repository.saveSettings(updated)
+                appearanceSaveMutex.withLock {
+                    repository.saveAppearance(mutableState.value.settings.appearance)
+                }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 mutableState.update {
-                    it.copy(errorMessage = error.userMessage("卡片布局保存失败"))
+                    it.copy(errorMessage = error.userMessage("外观设置保存失败"))
                 }
             }
         }
     }
 
+    fun updateDashboardCards(cards: List<app.weather.android.model.DashboardCardId>) {
+        val updated = mutableState.value.settings.copy(
+                appearance = mutableState.value.settings.appearance.withDashboardCards(cards),
+            )
+        updateSettings(updated)
+    }
+
     fun saveSettings() {
         viewModelScope.launch {
             try {
+                appearanceSaveJob?.cancel()
+                appearanceSaveJob?.join()
                 repository.saveSettings(mutableState.value.settings)
                 val persistedSettings = repository.settings()
                 mutableState.update {

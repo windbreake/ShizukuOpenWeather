@@ -123,7 +123,7 @@ internal fun SettingsScreen(
         }
 
         item {
-            WeatherCard(opacity = 1f) {
+            WeatherCard(opacity = appearance.cardOpacity) {
                 Column(
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -231,7 +231,7 @@ internal fun SettingsScreen(
         }
 
         item {
-            WeatherCard(opacity = 1f) {
+            WeatherCard(opacity = appearance.cardOpacity) {
                 Column(
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -265,8 +265,20 @@ internal fun SettingsScreen(
                                 ),
                             )
                         },
-                        valueRange = 0.45f..1f,
+                        valueRange = 0.20f..1f,
                         enabled = appearance.frostEnabled,
+                    )
+                    Text(
+                        stringResource(R.string.settings_background_opacity, (appearance.backgroundOpacity * 100).roundToInt()),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Slider(
+                        value = appearance.backgroundOpacity,
+                        onValueChange = {
+                            onSettingsChange(settings.copy(appearance = appearance.copy(backgroundOpacity = it)))
+                        },
+                        valueRange = 0f..1f,
+                        enabled = appearance.backgroundImageUri.isNotBlank(),
                     )
                     SettingSwitch(
                         title = stringResource(R.string.settings_animations_title),
@@ -375,7 +387,7 @@ internal fun SettingsScreen(
         }
 
         item {
-            WeatherCard(opacity = 1f) {
+            WeatherCard(opacity = appearance.cardOpacity) {
                 Column(
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -443,7 +455,7 @@ internal fun SettingsScreen(
         }
 
         item {
-            WeatherCard(opacity = 1f) {
+            WeatherCard(opacity = appearance.cardOpacity) {
                 Column(
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -481,7 +493,7 @@ internal fun SettingsScreen(
         }
 
         item {
-            WeatherCard(opacity = 1f) {
+            WeatherCard(opacity = appearance.cardOpacity) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier

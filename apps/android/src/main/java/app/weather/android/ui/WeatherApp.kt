@@ -14,6 +14,7 @@ import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -32,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -42,6 +44,7 @@ import app.weather.android.AppTab
 import app.weather.android.WeatherViewModel
 import app.weather.android.ui.theme.ShizukuWeatherTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import coil.compose.AsyncImage
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -77,11 +80,7 @@ fun ShizukuWeatherApp(viewModel: WeatherViewModel = viewModel()) {
                         android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION,
                     )
                 }
-                viewModel.updateSettings(
-                    state.settings.copy(
-                        appearance = state.settings.appearance.copy(backgroundImageUri = uri.toString()),
-                    ),
-                )
+                viewModel.importBackground(uri)
             }
             val useCurrentLocation: () -> Unit = {
                 val fineGranted = ContextCompat.checkSelfPermission(
@@ -133,14 +132,35 @@ fun ShizukuWeatherApp(viewModel: WeatherViewModel = viewModel()) {
                 LocalConfiguration provides localizedContext.resources.configuration,
             ) {
             Scaffold(
-                containerColor = MaterialTheme.colorScheme.background,
+                containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0f),
                 snackbarHost = { SnackbarHost(snackbar) },
             ) { contentPadding ->
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(contentPadding),
+                    modifier = Modifier.fillMaxSize(),
                 ) {
+                    val backgroundUri = state.settings.appearance.backgroundImageUri
+                    if (backgroundUri.isNotBlank()) {
+                        val overlayAlpha = if (state.settings.appearance.adaptiveText) 0.18f else 0.08f
+                        AsyncImage(
+                            model = backgroundUri,
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
+                            alpha = state.settings.appearance.backgroundOpacity,
+                        )
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .background(
+                                    MaterialTheme.colorScheme.background.copy(alpha = overlayAlpha),
+                                ),
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(contentPadding),
+                    ) {
                     androidx.compose.animation.AnimatedContent(
                         targetState = state.tab,
                         modifier = Modifier
@@ -247,6 +267,7 @@ fun ShizukuWeatherApp(viewModel: WeatherViewModel = viewModel()) {
                         },
                         modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
                     )
+                    }
                 }
             }
             }

@@ -32,6 +32,10 @@ class WeatherRepository(context: Context) {
         settingsStore.save(settings)
     }
 
+    suspend fun saveAppearance(appearance: app.weather.android.model.AppearanceSettings) = withContext(Dispatchers.IO) {
+        settingsStore.saveAppearance(appearance)
+    }
+
     suspend fun savedLocations(): List<LocationResult> = withContext(Dispatchers.IO) {
         val existing = database.savedLocations()
         if (existing.isNotEmpty()) return@withContext existing

@@ -3,7 +3,6 @@ package app.weather.android.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
@@ -17,7 +16,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateColorAsState
@@ -51,7 +49,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,7 +56,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.weather.android.R
@@ -67,7 +63,6 @@ import app.weather.android.WeatherUiState
 import app.weather.android.model.DashboardCardId
 import app.weather.android.model.WeatherGlyph
 import app.weather.android.model.WeatherSummary
-import coil.compose.AsyncImage
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.roundToInt
@@ -88,26 +83,7 @@ internal fun WeatherDashboard(
             .distinctUntilChanged()
             .collect { onScrollStateChange(it) }
     }
-    val appearance = state.settings.appearance
-    val backgroundUri = appearance.backgroundImageUri
-    val backgroundOverlayAlpha = if (appearance.adaptiveText) 0.78f else 0.58f
     Box(modifier = Modifier.fillMaxSize()) {
-        if (backgroundUri.isNotBlank()) {
-            AsyncImage(
-                model = backgroundUri,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(
-                        MaterialTheme.colorScheme.background.copy(alpha = backgroundOverlayAlpha),
-                    ),
-            )
-        }
-
         when {
             state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
@@ -130,7 +106,7 @@ internal fun WeatherDashboard(
                     ),
                 ) {
                     item(key = "hero") {
-                        WeatherSectionEntrance(index = 0) {
+                        WeatherSection {
                             WeatherHero(
                                 weather = weather,
                                 opacity = cardOpacity,
@@ -149,9 +125,8 @@ internal fun WeatherDashboard(
                         val pairAirAndRadar = (cardId == DashboardCardId.AIR_QUALITY && nextId == DashboardCardId.RADAR) ||
                             (cardId == DashboardCardId.RADAR && nextId == DashboardCardId.AIR_QUALITY)
                         if (pairAirAndRadar) {
-                            val sectionIndex = cursor + 1
                             item(key = "environment-row") {
-                                WeatherSectionEntrance(index = sectionIndex) {
+                                WeatherSection {
                                     EnvironmentRow(
                                         weather = weather,
                                         opacity = cardOpacity,
@@ -162,52 +137,51 @@ internal fun WeatherDashboard(
                             cursor += 2
                             continue
                         }
-                        val sectionIndex = cursor + 1
                         when (cardId) {
                             DashboardCardId.DETAILS -> item(key = "details") {
-                                WeatherSectionEntrance(index = sectionIndex) {
+                                WeatherSection {
                                     DetailsCard(weather = weather, opacity = cardOpacity)
                                 }
                             }
                             DashboardCardId.ALERTS -> if (weather.alerts.isNotEmpty()) {
                                 item(key = "alerts") {
-                                    WeatherSectionEntrance(index = sectionIndex) {
+                                    WeatherSection {
                                         AlertsCard(alerts = weather.alerts, opacity = cardOpacity)
                                     }
                                 }
                             }
                             DashboardCardId.HOURLY -> item(key = "hourly") {
-                                WeatherSectionEntrance(index = sectionIndex) {
+                                WeatherSection {
                                     HourlyCard(points = weather.hourly, opacity = cardOpacity)
                                 }
                             }
                             DashboardCardId.AIR_QUALITY -> item(key = "air-quality") {
-                                WeatherSectionEntrance(index = sectionIndex) {
+                                WeatherSection {
                                     AirQualityCard(weather = weather, opacity = cardOpacity)
                                 }
                             }
                             DashboardCardId.LIFE_INDICES -> if (weather.lifeIndices.isNotEmpty()) {
                                 item(key = "life-indices") {
-                                    WeatherSectionEntrance(index = sectionIndex) {
+                                    WeatherSection {
                                         LifeIndicesCard(indices = weather.lifeIndices, opacity = cardOpacity)
                                     }
                                 }
                             }
                             DashboardCardId.ASTRONOMY -> if (weather.sunrise != null || weather.sunset != null || weather.moonPhase != null) {
                                 item(key = "astronomy") {
-                                    WeatherSectionEntrance(index = sectionIndex) {
+                                    WeatherSection {
                                         AstronomyCard(weather = weather, opacity = cardOpacity)
                                     }
                                 }
                             }
                             DashboardCardId.RADAR -> item(key = "radar") {
-                                WeatherSectionEntrance(index = sectionIndex) {
+                                WeatherSection {
                                     RadarCard(weather = weather, opacity = cardOpacity)
                                 }
                             }
                             DashboardCardId.DAILY -> if (weather.daily.isNotEmpty()) {
                                 item(key = "daily") {
-                                    WeatherSectionEntrance(index = sectionIndex) {
+                                    WeatherSection {
                                         DailyCard(points = weather.daily, opacity = cardOpacity)
                                     }
                                 }
@@ -255,37 +229,8 @@ internal fun WeatherDashboard(
 }
 
 @Composable
-private fun WeatherSectionEntrance(index: Int, content: @Composable () -> Unit) {
-    val animationsEnabled = LocalWeatherAnimations.current
-    var hasEntered by rememberSaveable { mutableStateOf(false) }
-    val visibility = remember { MutableTransitionState(hasEntered || !animationsEnabled) }
-    LaunchedEffect(animationsEnabled) {
-        if (animationsEnabled && !hasEntered) {
-            visibility.targetState = true
-            hasEntered = true
-        } else if (!animationsEnabled) {
-            visibility.targetState = true
-        }
-    }
-    AnimatedVisibility(
-        visibleState = visibility,
-        enter = if (animationsEnabled) {
-            fadeIn(tween(420, delayMillis = index * 52, easing = LinearOutSlowInEasing)) +
-                slideInVertically(
-                    animationSpec = tween(420, delayMillis = index * 52, easing = LinearOutSlowInEasing),
-                    initialOffsetY = { height -> height / 18 },
-                ) +
-                scaleIn(
-                    initialScale = 0.985f,
-                    animationSpec = tween(420, delayMillis = index * 52, easing = LinearOutSlowInEasing),
-                )
-        } else {
-            EnterTransition.None
-        },
-        label = "weather-section-entrance-$index",
-    ) {
-        content()
-    }
+private fun WeatherSection(content: @Composable () -> Unit) {
+    content()
 }
 
 @Composable
@@ -347,14 +292,18 @@ private fun WeatherHero(
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White.copy(alpha = 0.84f),
                     )
-                    val observedText = weather.observedAtEpochMs?.let {
-                        val stamp = java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault())
-                            .format(java.time.format.DateTimeFormatter.ofPattern("MM-dd HH:mm"))
-                        stringResource(R.string.dash_observed, stamp)
-                    }.orEmpty()
-                    val syncedStamp = java.time.Instant.ofEpochMilli(weather.updatedAtEpochMs)
-                        .atZone(java.time.ZoneId.systemDefault())
-                        .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+                    val observedStamp = remember(weather.observedAtEpochMs) {
+                        weather.observedAtEpochMs?.let {
+                            java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault())
+                                .format(java.time.format.DateTimeFormatter.ofPattern("MM-dd HH:mm"))
+                        }
+                    }
+                    val observedText = observedStamp?.let { stringResource(R.string.dash_observed, it) }.orEmpty()
+                    val syncedStamp = remember(weather.updatedAtEpochMs) {
+                        java.time.Instant.ofEpochMilli(weather.updatedAtEpochMs)
+                            .atZone(java.time.ZoneId.systemDefault())
+                            .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+                    }
                     val syncedText = stringResource(R.string.dash_synced, syncedStamp)
                     Text(
                         text = buildString {

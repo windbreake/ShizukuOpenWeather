@@ -215,6 +215,7 @@ data class AppearanceSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val language: AppLanguage = AppLanguage.SYSTEM,
     val backgroundImageUri: String = "",
+    val backgroundOpacity: Float = 1f,
     val showAlerts: Boolean = true,
     val showAirQuality: Boolean = true,
     val showHourly: Boolean = true,

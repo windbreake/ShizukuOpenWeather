@@ -60,13 +60,14 @@ class SecureSettingsStore(context: Context) {
             ),
             appearance = AppearanceSettings(
                 frostEnabled = preferences.getBoolean(KEY_FROST, true),
-                cardOpacity = preferences.getFloat(KEY_OPACITY, 0.88f).coerceIn(0.45f, 1f),
+                cardOpacity = preferences.getFloat(KEY_OPACITY, 0.88f).coerceIn(0.20f, 1f),
                 animationsEnabled = preferences.getBoolean(KEY_ANIMATIONS, true),
                 adaptiveText = preferences.getBoolean(KEY_ADAPTIVE_TEXT, true),
                 themeMode = themeMode,
                 language = appLanguage,
                 backgroundImageUri = preferences.getString(KEY_BACKGROUND_URI, null)
                     ?: preferences.getString(KEY_BACKGROUND_URL, "").orEmpty(),
+                backgroundOpacity = preferences.getFloat(KEY_BACKGROUND_OPACITY, 1f).coerceIn(0f, 1f),
                 showAlerts = preferences.getBoolean(KEY_SHOW_ALERTS, true),
                 showAirQuality = preferences.getBoolean(KEY_SHOW_AIR, true),
                 showHourly = preferences.getBoolean(KEY_SHOW_HOURLY, true),
@@ -98,13 +99,22 @@ class SecureSettingsStore(context: Context) {
             .putString(KEY_OWM_KEY, encrypt(settings.api.openWeatherMapApiKey.trim()))
             .putString(KEY_WEATHER_API_BASE_URL, settings.api.weatherApiBaseUrl.trim())
             .putString(KEY_WEATHER_API_KEY, encrypt(settings.api.weatherApiKey.trim()))
+            .putInt(KEY_REFRESH_HOURS, settings.refreshIntervalHours.coerceIn(1, 12))
+            .apply()
+        saveAppearance(settings.appearance)
+    }
+
+    fun saveAppearance(appearance: AppearanceSettings) {
+        val settings = AppSettings(appearance = appearance)
+        preferences.edit()
             .putBoolean(KEY_FROST, settings.appearance.frostEnabled)
-            .putFloat(KEY_OPACITY, settings.appearance.cardOpacity.coerceIn(0.45f, 1f))
+            .putFloat(KEY_OPACITY, settings.appearance.cardOpacity.coerceIn(0.20f, 1f))
             .putBoolean(KEY_ANIMATIONS, settings.appearance.animationsEnabled)
             .putBoolean(KEY_ADAPTIVE_TEXT, settings.appearance.adaptiveText)
             .putString(KEY_THEME_MODE, settings.appearance.themeMode.name)
             .putString(KEY_APP_LANGUAGE, settings.appearance.language.name)
             .putString(KEY_BACKGROUND_URI, settings.appearance.backgroundImageUri.trim())
+            .putFloat(KEY_BACKGROUND_OPACITY, settings.appearance.backgroundOpacity.coerceIn(0f, 1f))
             .putBoolean(KEY_SHOW_ALERTS, settings.appearance.showAlerts)
             .putBoolean(KEY_SHOW_AIR, settings.appearance.showAirQuality)
             .putBoolean(KEY_SHOW_HOURLY, settings.appearance.showHourly)
@@ -113,7 +123,6 @@ class SecureSettingsStore(context: Context) {
                 KEY_DASHBOARD_CARDS,
                 settings.appearance.dashboardCards.joinToString(",") { it.name },
             )
-            .putInt(KEY_REFRESH_HOURS, settings.refreshIntervalHours.coerceIn(1, 12))
             .apply()
     }
 
@@ -224,6 +233,7 @@ class SecureSettingsStore(context: Context) {
         const val KEY_THEME_MODE = "theme_mode"
         const val KEY_APP_LANGUAGE = "app_language"
         const val KEY_BACKGROUND_URI = "background_uri"
+        const val KEY_BACKGROUND_OPACITY = "background_opacity"
         const val KEY_BACKGROUND_URL = "background_url"
         const val KEY_SHOW_ALERTS = "show_alerts"
         const val KEY_SHOW_AIR = "show_air"

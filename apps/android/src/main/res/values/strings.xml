@@ -1,4 +1,5 @@
 <resources>
+    <string name="settings_background_opacity">Background image opacity: %1$d%%</string>
     <string name="app_name">Shizuku Weather</string>
 
     <!-- Common -->
