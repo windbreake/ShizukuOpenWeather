@@ -1,6 +1,7 @@
 package app.weather.android.data
 
 import android.net.Uri
+import app.weather.android.BuildConfig
 import java.io.BufferedInputStream
 import java.net.HttpURLConnection
 import java.net.URL
@@ -33,7 +34,7 @@ internal object JsonHttp {
             connection.readTimeout = 18_000
             connection.setRequestProperty("Accept", "application/json")
             connection.setRequestProperty("Accept-Encoding", "gzip")
-            connection.setRequestProperty("User-Agent", "ShizukuOpenWeather-Android/0.1.0")
+            connection.setRequestProperty("User-Agent", "ShizukuOpenWeather-Android/${BuildConfig.VERSION_NAME}")
             headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
 
             val status = connection.responseCode
