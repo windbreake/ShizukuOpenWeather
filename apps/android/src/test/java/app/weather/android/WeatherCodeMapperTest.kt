@@ -27,6 +27,31 @@ class WeatherCodeMapperTest {
     }
 
     @Test
+    fun distinguishesQWeatherCloudsAndFogFromClear() {
+        assertEquals(WeatherGlyph.CLOUDY, WeatherCodeMapper.qWeather("101", "多云"))
+        assertEquals(WeatherGlyph.CLOUDY, WeatherCodeMapper.qWeather("104", "阴"))
+        assertEquals(WeatherGlyph.CLOUDY, WeatherCodeMapper.qWeather("151", "多云"))
+        assertEquals(WeatherGlyph.CLOUDY, WeatherCodeMapper.qWeather("153", "局部多云"))
+        assertEquals(WeatherGlyph.MIST, WeatherCodeMapper.qWeather("501", "雾"))
+        assertEquals(WeatherGlyph.MIST, WeatherCodeMapper.qWeather("502", "霾"))
+    }
+
+    @Test
+    fun mapsOpenWeatherMapIconFamilies() {
+        assertEquals(WeatherGlyph.STORM, WeatherCodeMapper.openWeatherMap("11d", "thunderstorm"))
+        assertEquals(WeatherGlyph.SNOW, WeatherCodeMapper.openWeatherMap("13n", "snow"))
+        assertEquals(WeatherGlyph.CLEAR, WeatherCodeMapper.openWeatherMap("01d", "clear sky"))
+    }
+
+    @Test
+    fun mapsWeatherApiConditionCodesWithoutOverlappingFogAndSnow() {
+        assertEquals(WeatherGlyph.MIST, WeatherCodeMapper.weatherApi(1135, "雾"))
+        assertEquals(WeatherGlyph.SNOW, WeatherCodeMapper.weatherApi(1066, "小雪"))
+        assertEquals(WeatherGlyph.RAIN, WeatherCodeMapper.weatherApi(1183, "小雨"))
+        assertEquals(WeatherGlyph.CLOUDY, WeatherCodeMapper.weatherApi(1009, "阴"))
+    }
+
+    @Test
     fun mapsHealthyAirQuality() {
         assertEquals("优", WeatherCodeMapper.aqi(38).first)
     }
@@ -52,5 +77,21 @@ class WeatherCodeMapperTest {
         assertNotEquals(openMeteo.weatherCacheIdentity, qWeather.weatherCacheIdentity)
         assertNotEquals(qWeather.weatherCacheIdentity, rotatedKey.weatherCacheIdentity)
         assertFalse(qWeather.weatherCacheIdentity.contains("secret-one"))
+    }
+
+    @Test
+    fun weatherCacheIdentityIncludesNewProviderKeysWithoutExposingThem() {
+        val openWeatherMap = ApiSettings(
+            providerMode = ProviderMode.OPEN_WEATHER_MAP,
+            openWeatherMapApiKey = "owm-secret",
+        )
+        val weatherApi = ApiSettings(
+            providerMode = ProviderMode.WEATHER_API,
+            weatherApiKey = "weather-secret",
+        )
+
+        assertNotEquals(openWeatherMap.weatherCacheIdentity, weatherApi.weatherCacheIdentity)
+        assertFalse(openWeatherMap.weatherCacheIdentity.contains("owm-secret"))
+        assertFalse(weatherApi.weatherCacheIdentity.contains("weather-secret"))
     }
 }

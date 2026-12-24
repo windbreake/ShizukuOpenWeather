@@ -9,6 +9,15 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+internal fun isWeatherCacheFresh(updatedAt: Long, now: Long, maxAge: Long): Boolean =
+    updatedAt <= now && now - updatedAt <= maxAge
+
+internal fun currentWeatherCacheMaxAge(refreshIntervalHours: Int): Long =
+    minOf(refreshIntervalHours.coerceAtLeast(1) * 60L * 60L * 1000L, 10 * 60_000L)
+
+internal fun isWeatherFallbackAllowed(updatedAt: Long, now: Long, maxAge: Long): Boolean =
+    updatedAt <= now && now - updatedAt <= maxAge
+
 class WeatherRepository(context: Context) {
     private val database = WeatherDatabase(context)
     private val settingsStore = SecureSettingsStore(context)
@@ -40,22 +49,32 @@ class WeatherRepository(context: Context) {
     }
 
     suspend fun search(query: String): List<LocationResult> {
-        val settings = settingsStore.load()
+        val settings = withContext(Dispatchers.IO) {
+            settingsStore.load()
+        }
         return api.search(query.trim(), settings.api)
     }
 
-    suspend fun currentLocation(): LocationResult = deviceLocation.currentLocation()
+    suspend fun currentLocation(): LocationResult {
+        val settings = withContext(Dispatchers.IO) { settingsStore.load() }
+        return deviceLocation.currentLocation { latitude, longitude ->
+            runCatching { api.reverseGeocode(latitude, longitude, settings.api) }.getOrNull()
+        }
+    }
 
     suspend fun weather(location: LocationResult, force: Boolean = false): WeatherSummary {
-        val settings = settingsStore.load()
+        val settings = withContext(Dispatchers.IO) {
+            settingsStore.load()
+        }
         val cacheKey = "${location.cacheIdentity}|${settings.api.weatherCacheIdentity}"
         val cache = withContext(Dispatchers.IO) {
             database.getCache(cacheKey)
         }
-        val maxAge = settings.refreshIntervalHours * 60L * 60L * 1000L
+        // Current conditions must not inherit the much longer forecast refresh interval.
+        val maxAge = currentWeatherCacheMaxAge(settings.refreshIntervalHours)
         val now = System.currentTimeMillis()
 
-        if (!force && cache != null && now - cache.updatedAt <= maxAge) {
+        if (!force && cache != null && isWeatherCacheFresh(cache.updatedAt, now, maxAge)) {
             return WeatherJson.decode(cache.payload, cached = true)
         }
 
@@ -72,7 +91,10 @@ class WeatherRepository(context: Context) {
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            if (cache != null) WeatherJson.decode(cache.payload, cached = true)
+            val offlineFallbackMaxAge = settings.refreshIntervalHours.coerceAtLeast(1) * 60L * 60L * 1000L
+            if (cache != null && isWeatherFallbackAllowed(cache.updatedAt, System.currentTimeMillis(), offlineFallbackMaxAge)) {
+                WeatherJson.decode(cache.payload, cached = true)
+            }
             else throw error
         }
     }

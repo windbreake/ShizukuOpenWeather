@@ -43,6 +43,25 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     val state: StateFlow<WeatherUiState> = mutableState.asStateFlow()
     private var searchJob: Job? = null
     private var weatherJob: Job? = null
+    private var foregroundJob: Job? = null
+    private var lastAttemptAt = 0L
+
+    private var initialized = false
+
+    fun setForeground(foreground: Boolean) {
+        foregroundJob?.cancel()
+        if (!foreground) return
+        foregroundJob = viewModelScope.launch {
+            while (true) {
+                val current = mutableState.value
+                val now = System.currentTimeMillis()
+                if (initialized && !current.loading && !current.refreshing && weatherJob?.isActive != true &&
+                    (now - lastAttemptAt >= 10 * 60_000L || now < lastAttemptAt)
+                ) requestWeather(force = true)
+                delay(60_000)
+            }
+        }
+    }
 
     init {
         viewModelScope.launch {
@@ -50,6 +69,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                 val settings = repository.settings()
                 val locations = repository.savedLocations()
                 val selected = locations.firstOrNull() ?: WeatherRepository.DEFAULT_LOCATION
+                initialized = true
                 mutableState.update {
                     it.copy(
                         settings = settings,
@@ -57,8 +77,9 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                         selectedLocation = selected,
                     )
                 }
-                requestWeather(force = false)
+                requestWeather(force = true)
             } catch (error: Exception) {
+                if (error is CancellationException) throw error
                 mutableState.update {
                     it.copy(
                         loading = false,
@@ -175,6 +196,8 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                 val locations = repository.savedLocations()
                 mutableState.update { it.copy(savedLocations = locations) }
                 selectLocation(location)
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Exception) {
                 mutableState.update {
                     it.copy(errorMessage = error.userMessage("地点保存失败"))
@@ -207,6 +230,8 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                     )
                 }
                 if (removingSelected) requestWeather(force = false)
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Exception) {
                 mutableState.update {
                     it.copy(errorMessage = error.userMessage("地点删除失败"))
@@ -217,6 +242,24 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
 
     fun updateSettings(settings: AppSettings) {
         mutableState.update { it.copy(settings = settings) }
+    }
+
+    fun updateDashboardCards(cards: List<app.weather.android.model.DashboardCardId>) {
+        viewModelScope.launch {
+            val updated = mutableState.value.settings.copy(
+                appearance = mutableState.value.settings.appearance.withDashboardCards(cards),
+            )
+            mutableState.update { it.copy(settings = updated) }
+            try {
+                repository.saveSettings(updated)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                mutableState.update {
+                    it.copy(errorMessage = error.userMessage("卡片布局保存失败"))
+                }
+            }
+        }
     }
 
     fun saveSettings() {
@@ -233,6 +276,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                 }
                 requestWeather(force = true)
             } catch (error: Exception) {
+                if (error is CancellationException) throw error
                 mutableState.update {
                     it.copy(errorMessage = error.userMessage("设置保存失败"))
                 }
@@ -250,6 +294,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private suspend fun loadWeather(force: Boolean) {
+        lastAttemptAt = System.currentTimeMillis()
         val location = mutableState.value.selectedLocation
         mutableState.update {
             it.copy(
@@ -266,7 +311,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                         weather = weather,
                         loading = false,
                         refreshing = false,
-                        errorMessage = null,
+                        errorMessage = if (force && weather.cached) "天气更新失败，正在显示本地缓存，请检查网络或 API 设置" else null,
                     )
                 }
             }
@@ -278,6 +323,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                     it.copy(
                         loading = false,
                         refreshing = false,
+                        weather = it.weather?.copy(cached = true),
                         errorMessage = error.userMessage("天气同步失败"),
                     )
                 }

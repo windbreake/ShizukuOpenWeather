@@ -5,9 +5,12 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import app.weather.android.model.ApiSettings
+import app.weather.android.model.AppLanguage
 import app.weather.android.model.AppSettings
 import app.weather.android.model.AppearanceSettings
+import app.weather.android.model.DashboardCardId
 import app.weather.android.model.ProviderMode
+import app.weather.android.model.ThemeMode
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -21,6 +24,12 @@ class SecureSettingsStore(context: Context) {
         val providerMode = runCatching {
             ProviderMode.valueOf(preferences.getString(KEY_PROVIDER_MODE, ProviderMode.OPEN_METEO.name).orEmpty())
         }.getOrDefault(ProviderMode.OPEN_METEO)
+        val themeMode = runCatching {
+            ThemeMode.valueOf(preferences.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name).orEmpty())
+        }.getOrDefault(ThemeMode.SYSTEM)
+        val appLanguage = runCatching {
+            AppLanguage.valueOf(preferences.getString(KEY_APP_LANGUAGE, AppLanguage.SYSTEM.name).orEmpty())
+        }.getOrDefault(AppLanguage.SYSTEM)
 
         return AppSettings(
             api = ApiSettings(
@@ -42,17 +51,32 @@ class SecureSettingsStore(context: Context) {
                 qWeatherApiKey = decrypt(preferences.getString(KEY_QWEATHER_KEY, "").orEmpty()),
                 amapGeocodingUrl = preferences.getString(KEY_AMAP_URL, DEFAULT_AMAP).orEmpty().ifBlank { DEFAULT_AMAP },
                 amapApiKey = decrypt(preferences.getString(KEY_AMAP_KEY, "").orEmpty()),
+                openWeatherMapBaseUrl = preferences.getString(KEY_OWM_BASE_URL, DEFAULT_OWM_BASE_URL)
+                    .orEmpty().ifBlank { DEFAULT_OWM_BASE_URL },
+                openWeatherMapApiKey = decrypt(preferences.getString(KEY_OWM_KEY, "").orEmpty()),
+                weatherApiBaseUrl = preferences.getString(KEY_WEATHER_API_BASE_URL, DEFAULT_WEATHER_API_BASE_URL)
+                    .orEmpty().ifBlank { DEFAULT_WEATHER_API_BASE_URL },
+                weatherApiKey = decrypt(preferences.getString(KEY_WEATHER_API_KEY, "").orEmpty()),
             ),
             appearance = AppearanceSettings(
                 frostEnabled = preferences.getBoolean(KEY_FROST, true),
                 cardOpacity = preferences.getFloat(KEY_OPACITY, 0.88f).coerceIn(0.45f, 1f),
                 animationsEnabled = preferences.getBoolean(KEY_ANIMATIONS, true),
                 adaptiveText = preferences.getBoolean(KEY_ADAPTIVE_TEXT, true),
-                backgroundImageUrl = preferences.getString(KEY_BACKGROUND_URL, "").orEmpty(),
+                themeMode = themeMode,
+                language = appLanguage,
+                backgroundImageUri = preferences.getString(KEY_BACKGROUND_URI, null)
+                    ?: preferences.getString(KEY_BACKGROUND_URL, "").orEmpty(),
                 showAlerts = preferences.getBoolean(KEY_SHOW_ALERTS, true),
                 showAirQuality = preferences.getBoolean(KEY_SHOW_AIR, true),
                 showHourly = preferences.getBoolean(KEY_SHOW_HOURLY, true),
                 showDaily = preferences.getBoolean(KEY_SHOW_DAILY, true),
+                dashboardCards = loadDashboardCards(
+                    showAlerts = preferences.getBoolean(KEY_SHOW_ALERTS, true),
+                    showAirQuality = preferences.getBoolean(KEY_SHOW_AIR, true),
+                    showHourly = preferences.getBoolean(KEY_SHOW_HOURLY, true),
+                    showDaily = preferences.getBoolean(KEY_SHOW_DAILY, true),
+                ),
             ),
             refreshIntervalHours = preferences.getInt(KEY_REFRESH_HOURS, 2).coerceIn(1, 12),
         )
@@ -70,15 +94,25 @@ class SecureSettingsStore(context: Context) {
             .putString(KEY_QWEATHER_KEY, encrypt(settings.api.qWeatherApiKey.trim()))
             .putString(KEY_AMAP_URL, settings.api.amapGeocodingUrl.trim())
             .putString(KEY_AMAP_KEY, encrypt(settings.api.amapApiKey.trim()))
+            .putString(KEY_OWM_BASE_URL, settings.api.openWeatherMapBaseUrl.trim())
+            .putString(KEY_OWM_KEY, encrypt(settings.api.openWeatherMapApiKey.trim()))
+            .putString(KEY_WEATHER_API_BASE_URL, settings.api.weatherApiBaseUrl.trim())
+            .putString(KEY_WEATHER_API_KEY, encrypt(settings.api.weatherApiKey.trim()))
             .putBoolean(KEY_FROST, settings.appearance.frostEnabled)
             .putFloat(KEY_OPACITY, settings.appearance.cardOpacity.coerceIn(0.45f, 1f))
             .putBoolean(KEY_ANIMATIONS, settings.appearance.animationsEnabled)
             .putBoolean(KEY_ADAPTIVE_TEXT, settings.appearance.adaptiveText)
-            .putString(KEY_BACKGROUND_URL, settings.appearance.backgroundImageUrl.trim())
+            .putString(KEY_THEME_MODE, settings.appearance.themeMode.name)
+            .putString(KEY_APP_LANGUAGE, settings.appearance.language.name)
+            .putString(KEY_BACKGROUND_URI, settings.appearance.backgroundImageUri.trim())
             .putBoolean(KEY_SHOW_ALERTS, settings.appearance.showAlerts)
             .putBoolean(KEY_SHOW_AIR, settings.appearance.showAirQuality)
             .putBoolean(KEY_SHOW_HOURLY, settings.appearance.showHourly)
             .putBoolean(KEY_SHOW_DAILY, settings.appearance.showDaily)
+            .putString(
+                KEY_DASHBOARD_CARDS,
+                settings.appearance.dashboardCards.joinToString(",") { it.name },
+            )
             .putInt(KEY_REFRESH_HOURS, settings.refreshIntervalHours.coerceIn(1, 12))
             .apply()
     }
@@ -124,8 +158,38 @@ class SecureSettingsStore(context: Context) {
         }
     }
 
-    private fun defaultProviderName(mode: ProviderMode) =
-        if (mode == ProviderMode.QWEATHER) "和风天气" else "Open-Meteo"
+    private fun loadDashboardCards(
+        showAlerts: Boolean,
+        showAirQuality: Boolean,
+        showHourly: Boolean,
+        showDaily: Boolean,
+    ): List<DashboardCardId> {
+        val raw = preferences.getString(KEY_DASHBOARD_CARDS, null)
+        if (raw != null) {
+            return raw.split(',')
+                .mapNotNull { token ->
+                    val name = token.trim()
+                    if (name.isEmpty()) null else runCatching { DashboardCardId.valueOf(name) }.getOrNull()
+                }
+                .distinct()
+        }
+        return DashboardCardId.DEFAULT_ORDER.filter { id ->
+            when (id) {
+                DashboardCardId.ALERTS -> showAlerts
+                DashboardCardId.AIR_QUALITY -> showAirQuality
+                DashboardCardId.HOURLY -> showHourly
+                DashboardCardId.DAILY -> showDaily
+                else -> true
+            }
+        }
+    }
+
+    private fun defaultProviderName(mode: ProviderMode) = when (mode) {
+        ProviderMode.OPEN_METEO -> "Open-Meteo"
+        ProviderMode.QWEATHER -> "和风天气"
+        ProviderMode.OPEN_WEATHER_MAP -> "OpenWeatherMap"
+        ProviderMode.WEATHER_API -> "WeatherAPI.com"
+    }
 
     private companion object {
         const val KEY_STORE = "AndroidKeyStore"
@@ -136,6 +200,8 @@ class SecureSettingsStore(context: Context) {
         const val DEFAULT_OPEN_METEO_AIR = "https://air-quality-api.open-meteo.com/v1/air-quality"
         const val DEFAULT_GEOCODING = "https://geocoding-api.open-meteo.com/v1/search"
         const val DEFAULT_AMAP = "https://restapi.amap.com/v3/assistant/inputtips"
+        const val DEFAULT_OWM_BASE_URL = "https://api.openweathermap.org"
+        const val DEFAULT_WEATHER_API_BASE_URL = "https://api.weatherapi.com/v1"
 
         const val KEY_PROVIDER_MODE = "provider_mode"
         const val KEY_PROVIDER_NAME = "provider_name"
@@ -147,15 +213,23 @@ class SecureSettingsStore(context: Context) {
         const val KEY_QWEATHER_KEY = "qweather_key"
         const val KEY_AMAP_URL = "amap_url"
         const val KEY_AMAP_KEY = "amap_key"
+        const val KEY_OWM_BASE_URL = "owm_base_url"
+        const val KEY_OWM_KEY = "owm_key"
+        const val KEY_WEATHER_API_BASE_URL = "weather_api_base_url"
+        const val KEY_WEATHER_API_KEY = "weather_api_key"
         const val KEY_FROST = "frost"
         const val KEY_OPACITY = "opacity"
         const val KEY_ANIMATIONS = "animations"
         const val KEY_ADAPTIVE_TEXT = "adaptive_text"
+        const val KEY_THEME_MODE = "theme_mode"
+        const val KEY_APP_LANGUAGE = "app_language"
+        const val KEY_BACKGROUND_URI = "background_uri"
         const val KEY_BACKGROUND_URL = "background_url"
         const val KEY_SHOW_ALERTS = "show_alerts"
         const val KEY_SHOW_AIR = "show_air"
         const val KEY_SHOW_HOURLY = "show_hourly"
         const val KEY_SHOW_DAILY = "show_daily"
+        const val KEY_DASHBOARD_CARDS = "dashboard_cards"
         const val KEY_REFRESH_HOURS = "refresh_hours"
     }
 }

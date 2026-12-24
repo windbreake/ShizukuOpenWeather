@@ -27,6 +27,8 @@ internal object JsonHttp {
         val connection = URL(url).openConnection() as HttpURLConnection
         return try {
             connection.requestMethod = "GET"
+            connection.useCaches = false
+            connection.setRequestProperty("Cache-Control", "no-cache")
             connection.connectTimeout = 12_000
             connection.readTimeout = 18_000
             connection.setRequestProperty("Accept", "application/json")

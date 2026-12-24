@@ -9,8 +9,32 @@ object WeatherJson {
         put("currentTemp", summary.currentTemp)
         put("highTemp", summary.highTemp)
         put("lowTemp", summary.lowTemp)
-        put("feelsLikeTemp", summary.feelsLikeTemp)
-        put("humidityPercent", summary.humidityPercent)
+        put("feelsLikeTemp", summary.feelsLikeTemp ?: JSONObject.NULL)
+        put("humidityPercent", summary.humidityPercent ?: JSONObject.NULL)
+        put("pressureHpa", summary.pressureHpa ?: JSONObject.NULL)
+        put("visibilityKm", summary.visibilityKm ?: JSONObject.NULL)
+        put("airQualityDisplay", summary.airQualityDisplay)
+        put("airQualityStandard", summary.airQualityStandard)
+        put("pollutantSummary", summary.pollutantSummary)
+        put("officialAlertStatus", summary.officialAlertStatus)
+        put("windDirection", summary.windDirection)
+        put("windScale", summary.windScale)
+        put("uvIndex", summary.uvIndex ?: JSONObject.NULL)
+        put("cloudCoverPercent", summary.cloudCoverPercent ?: JSONObject.NULL)
+        put("sunrise", summary.sunrise)
+        put("sunset", summary.sunset)
+        put("moonPhase", summary.moonPhase)
+        put("lifeIndices", JSONArray().apply {
+            summary.lifeIndices.forEach { item ->
+                put(JSONObject().apply {
+                    put("type", item.type)
+                    put("name", item.name)
+                    put("category", item.category)
+                    put("text", item.text)
+                    put("estimated", item.estimated)
+                })
+            }
+        })
         put("precipitationChance", summary.precipitationChance)
         put("windSpeedKph", summary.windSpeedKph)
         put("description", summary.description)
@@ -22,6 +46,7 @@ object WeatherJson {
         put("airQualityLabel", summary.airQualityLabel)
         put("airQualitySummary", summary.airQualitySummary)
         put("updatedAtEpochMs", summary.updatedAtEpochMs)
+        put("observedAtEpochMs", summary.observedAtEpochMs ?: JSONObject.NULL)
         put("alerts", JSONArray().apply {
             summary.alerts.forEach { alert ->
                 put(JSONObject().apply {
@@ -113,8 +138,30 @@ object WeatherJson {
             currentTemp = root.optDouble("currentTemp"),
             highTemp = root.optDouble("highTemp"),
             lowTemp = root.optDouble("lowTemp"),
-            feelsLikeTemp = root.optDouble("feelsLikeTemp"),
-            humidityPercent = root.optInt("humidityPercent"),
+            feelsLikeTemp = root.optNullableDouble("feelsLikeTemp"),
+            humidityPercent = root.optNullableInt("humidityPercent"),
+            pressureHpa = root.optNullableDouble("pressureHpa"),
+            visibilityKm = root.optNullableDouble("visibilityKm"),
+            airQualityDisplay = root.optNullableString("airQualityDisplay"),
+            airQualityStandard = root.optNullableString("airQualityStandard"),
+            pollutantSummary = root.optNullableString("pollutantSummary"),
+            officialAlertStatus = root.optNullableString("officialAlertStatus"),
+            windDirection = root.optNullableString("windDirection"),
+            windScale = root.optNullableString("windScale"),
+            uvIndex = root.optNullableDouble("uvIndex"),
+            cloudCoverPercent = root.optNullableInt("cloudCoverPercent"),
+            sunrise = root.optNullableString("sunrise"),
+            sunset = root.optNullableString("sunset"),
+            moonPhase = root.optNullableString("moonPhase"),
+            lifeIndices = root.optJSONArray("lifeIndices").mapObjects { item ->
+                LifeIndex(
+                    type = item.optString("type"),
+                    name = item.optString("name"),
+                    category = item.optString("category"),
+                    text = item.optString("text"),
+                    estimated = item.optBoolean("estimated", false),
+                )
+            },
             precipitationChance = root.optInt("precipitationChance"),
             windSpeedKph = root.optInt("windSpeedKph"),
             description = root.optString("description"),
@@ -127,6 +174,7 @@ object WeatherJson {
             airQualityLabel = root.optString("airQualityLabel"),
             airQualitySummary = root.optString("airQualitySummary"),
             updatedAtEpochMs = root.optLong("updatedAtEpochMs"),
+            observedAtEpochMs = if (root.isNull("observedAtEpochMs")) null else root.optLong("observedAtEpochMs").takeIf { it > 0 },
             alerts = alerts,
             hourly = hourly,
             daily = daily,

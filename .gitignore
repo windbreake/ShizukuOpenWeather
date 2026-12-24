@@ -24,3 +24,5 @@ docker-compose.override.yml
 data/*.db
 data/*.sqlite
 data/*.sqlite3
+
+.kotlin/

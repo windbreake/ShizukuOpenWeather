@@ -6,6 +6,7 @@ import app.weather.android.model.ApiSettings
 import app.weather.android.model.LocationResult
 import java.util.Locale
 import kotlin.math.abs
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -21,15 +22,115 @@ internal class LocationSource(context: Context) {
     suspend fun search(query: String, settings: ApiSettings): List<LocationResult> =
         withContext(Dispatchers.IO) {
             val normalizedQuery = query.trim()
+            if (settings.qWeatherHost.isNotBlank() && settings.qWeatherApiKey.isNotBlank()) {
+                runCatching { searchQWeather(normalizedQuery, settings) }
+                    .getOrNull()
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.let { return@withContext it }
+            }
             val localResults = chinaIndex.search(normalizedQuery)
             if (localResults.isNotEmpty()) return@withContext localResults
             val remoteResults = if (settings.amapApiKey.isNotBlank()) {
-                runCatching { searchAmap(normalizedQuery, settings) }
-                    .getOrElse { runCatching { searchOpenMeteo(normalizedQuery, settings) }.getOrDefault(emptyList()) }
+                try {
+                    searchAmap(normalizedQuery, settings)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    searchOpenMeteoOrEmpty(normalizedQuery, settings)
+                }
             } else {
-                runCatching { searchOpenMeteo(normalizedQuery, settings) }.getOrDefault(emptyList())
+                searchOpenMeteoOrEmpty(normalizedQuery, settings)
             }
             mergeResults(normalizedQuery, localResults, remoteResults)
+        }
+
+    suspend fun reverseGeocode(
+        latitude: Double,
+        longitude: Double,
+        settings: ApiSettings,
+    ): LocationResult? = withContext(Dispatchers.IO) {
+        if (settings.qWeatherHost.isBlank() || settings.qWeatherApiKey.isBlank()) return@withContext null
+        val root = JsonHttp.get(
+            JsonHttp.buildUrl(
+                JsonHttp.normalizeBase(settings.qWeatherHost) + "/geo/v2/city/lookup",
+                mapOf(
+                    "location" to "$longitude,$latitude",
+                    "number" to "1",
+                    "lang" to "zh",
+                ),
+            ),
+            mapOf("X-QW-Api-Key" to settings.qWeatherApiKey),
+        )
+        if (root.optString("code") != "200") return@withContext null
+        root.optJSONArray("location")?.optJSONObject(0)?.let { parseQWeatherLocation(it, true) }
+    }
+
+    private fun searchQWeather(query: String, settings: ApiSettings): List<LocationResult> {
+        if (query.isBlank()) return emptyList()
+        val root = JsonHttp.get(
+            JsonHttp.buildUrl(
+                JsonHttp.normalizeBase(settings.qWeatherHost) + "/geo/v2/city/lookup",
+                mapOf("location" to query, "number" to "20", "lang" to "zh"),
+            ),
+            mapOf("X-QW-Api-Key" to settings.qWeatherApiKey),
+        )
+        if (root.optString("code") != "200") return emptyList()
+        val locations = root.optJSONArray("location") ?: return emptyList()
+        return buildList {
+            for (index in 0 until locations.length()) {
+                locations.optJSONObject(index)?.let { parseQWeatherLocation(it, false)?.let(::add) }
+            }
+        }.distinctBy { "${it.label}|${it.subtitle}|${it.latitude}|${it.longitude}" }
+    }
+
+    private fun parseQWeatherLocation(
+        item: org.json.JSONObject,
+        reverseGeocoded: Boolean,
+    ): LocationResult? {
+        val latitude = item.optString("lat").toDoubleOrNull() ?: return null
+        val longitude = item.optString("lon").toDoubleOrNull() ?: return null
+        if (!latitude.isFinite() || !longitude.isFinite()) return null
+        val name = item.optString("name").trim().ifBlank { "当前位置" }
+        val adm2 = item.optString("adm2").trim()
+        val adm1 = item.optString("adm1").trim()
+        val country = item.optString("country").trim()
+        return LocationResult(
+            key = item.optString("id").ifBlank { "qw-$latitude,$longitude" },
+            label = displayQWeatherName(name, adm2, country, reverseGeocoded),
+            subtitle = listOf(adm2, adm1, country)
+                .filter(String::isNotBlank)
+                .distinct()
+                .joinToString(" · "),
+            latitude = latitude,
+            longitude = longitude,
+        )
+    }
+
+    private fun displayQWeatherName(
+        name: String,
+        parent: String,
+        country: String,
+        reverseGeocoded: Boolean,
+    ): String {
+        if (!reverseGeocoded || name.endsWith("区") || name.endsWith("县") || name.endsWith("镇") || name.endsWith("町") || name.endsWith("村")) {
+            return name
+        }
+        // GeoAPI returns district/ward names without a suffix in some locales. Do not
+        // append a suffix to a province-level city (for example 沈阳 / 辽宁省).
+        if (country == "中国" && parent.isNotBlank() && !parent.endsWith("省") && !parent.endsWith("自治区")) {
+            return "${name}区"
+        }
+        if (country == "日本" && parent.isNotBlank() && parent != name) return "${name}区"
+        return name
+    }
+
+    private fun searchOpenMeteoOrEmpty(query: String, settings: ApiSettings): List<LocationResult> =
+        try {
+            searchOpenMeteo(query, settings)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            emptyList()
         }
 
     private fun searchOpenMeteo(query: String, settings: ApiSettings): List<LocationResult> {

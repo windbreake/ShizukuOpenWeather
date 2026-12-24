@@ -1,0 +1,188 @@
+<resources>
+    <string name="app_name">Shizuku Weather</string>
+
+    <!-- Common -->
+    <string name="common_back">戻る</string>
+    <string name="common_cancel">キャンセル</string>
+    <string name="common_apply">適用</string>
+    <string name="common_retry">再試行</string>
+    <string name="common_not_provided">データなし</string>
+    <string name="common_open_link">リンクを開く</string>
+
+    <!-- Navigation -->
+    <string name="nav_weather">天気</string>
+    <string name="nav_locations">地域</string>
+    <string name="nav_settings">設定</string>
+
+    <!-- Dashboard -->
+    <string name="dash_refresh">天気を更新</string>
+    <string name="dash_search">地域を検索</string>
+    <string name="dash_open_settings">設定を開く</string>
+    <string name="dash_observed">観測 %1$s</string>
+    <string name="dash_synced">同期 %1$s</string>
+    <string name="dash_local_cache">ローカルキャッシュ</string>
+    <string name="dash_high_low">最高 %1$d° · 最低 %2$d°</string>
+    <string name="dash_source">データ提供：%1$s</string>
+    <string name="dash_customize_cards">カードをカスタマイズ</string>
+
+    <!-- Dashboard Cards & Sections -->
+    <string name="card_alerts_title">気象警報</string>
+    <string name="card_alerts_subtitle">公式警報とリスク通知</string>
+    <string name="card_details_title">詳細指標</string>
+    <string name="card_details_subtitle">体感温度・湿度・風・気圧・視程</string>
+    <string name="card_hourly_title">時間別予報</string>
+    <string name="card_hourly_subtitle">今後 24 時間の気温と降水</string>
+    <string name="card_air_title">大気質</string>
+    <string name="card_air_subtitle">AQI 指数と汚染物質濃度</string>
+    <string name="card_life_title">生活指数</string>
+    <string name="card_life_subtitle">服装・紫外線・運動・洗車などの目安</string>
+    <string name="card_astronomy_title">日の出・日の入</string>
+    <string name="card_astronomy_subtitle">日の出・日の入・月齢情報</string>
+    <string name="card_radar_title">雨雲レーダー</string>
+    <string name="card_radar_subtitle">Windy の降水・風向マップ</string>
+    <string name="card_daily_title">週間予報</string>
+    <string name="card_daily_subtitle">数日間の気温と降水傾向</string>
+
+    <string name="section_details_title">詳細</string>
+    <string name="section_details_subtitle">現在の天気</string>
+    <string name="metric_high_low">最高 / 最低</string>
+    <string name="metric_feels_like">体感温度</string>
+    <string name="metric_precip_chance">降水確率</string>
+    <string name="metric_wind">風</string>
+    <string name="detail_humidity">湿度 %1$s</string>
+    <string name="detail_uv">UV %1$s</string>
+    <string name="detail_cloud_cover">雲量 %1$d%%</string>
+    <string name="detail_pressure">気圧 %1$s</string>
+    <string name="detail_visibility">視程 %1$s</string>
+
+    <string name="alert_official">公式警報</string>
+    <string name="alert_estimated">予報データに基づくリスク通知</string>
+
+    <string name="section_hourly_subtitle">左右にスワイプ · 気温の推移</string>
+    <string name="section_air_unavailable">大気質データなし</string>
+    <string name="section_daily_subtitle">%1$d 日間の予報</string>
+    <string name="daily_rain_chance">降水 %1$d%%</string>
+    <string name="daily_precip_mm">降水量 %1$s mm</string>
+    <string name="daily_precip_na">降水データなし</string>
+    <string name="daily_wind">風速 %1$d km/h</string>
+
+    <string name="section_life_estimated_subtitle">予報データから推定した服装・外出の目安</string>
+    <string name="section_astronomy_subtitle">天文・月齢情報</string>
+    <string name="metric_sunrise">日の出</string>
+    <string name="metric_sunset">日の入</string>
+    <string name="metric_moon_phase">月齢</string>
+
+    <string name="section_radar_subtitle">ブラウザで Windy の降水・風向マップを開く</string>
+    <string name="radar_action">降水・風向を見る</string>
+
+    <!-- Card Editor -->
+    <string name="editor_title">ホームカードのカスタマイズ</string>
+    <string name="editor_subtitle">表示するカードを選択し、並び順を調整できます</string>
+    <string name="editor_reset">デフォルトに戻す</string>
+    <string name="editor_enabled">有効</string>
+    <string name="editor_disabled">無効</string>
+    <string name="editor_move_up">上へ移動</string>
+    <string name="editor_move_down">下へ移動</string>
+
+    <!-- Locations -->
+    <string name="locations_title">登録地域</string>
+    <string name="locations_subtitle">市区町村レベルまで検索可能。海外都市にも対応</string>
+    <string name="locations_locating">現在地を取得中…</string>
+    <string name="locations_use_current">現在地を使用</string>
+    <string name="locations_search_label">都市・区・地域を検索</string>
+    <string name="locations_search_results">検索結果</string>
+    <string name="locations_no_results">一致する地域が見つかりません</string>
+    <string name="locations_saved">保存済み</string>
+    <string name="locations_add">地域を追加</string>
+    <string name="locations_remove">地域を削除</string>
+
+    <!-- Settings -->
+    <string name="settings_title">設定</string>
+    <string name="settings_subtitle">API、カード表示、外観、オフラインキャッシュを設定</string>
+
+    <string name="settings_api_title">気象データソース</string>
+    <string name="settings_api_subtitle">API を選択。Open-Meteo はキー不要、その他は API キーが必要です</string>
+    <string name="provider_qweather">和風天気 (QWeather)</string>
+    <string name="settings_provider_name">表示名</string>
+    <string name="settings_qweather_host">QWeather API Host</string>
+    <string name="settings_qweather_key">QWeather API Key</string>
+    <string name="settings_key_encrypted_local">端末内に暗号化して保存されます</string>
+    <string name="settings_owm_key">OpenWeatherMap API Key</string>
+    <string name="settings_owm_helper">Current Weather、5-day forecast、Air Pollution API が必要です（端末内に暗号化保存）</string>
+    <string name="settings_weatherapi_key">WeatherAPI.com API Key</string>
+    <string name="settings_amap_key">AMap Web API Key（任意）</string>
+    <string name="settings_amap_helper">空欄の場合は無料の Open-Meteo 地域検索を使用します</string>
+
+    <string name="settings_appearance_title">外観とカード</string>
+    <string name="settings_appearance_subtitle">カードの透過度、テーマ、言語、背景画像、アニメーションを設定</string>
+    <string name="settings_frost_title">半透明カード</string>
+    <string name="settings_frost_subtitle">有効にすると下の不透明度スライダーを調整できます</string>
+    <string name="settings_card_opacity">カードの不透明度 %1$d%%</string>
+    <string name="settings_animations_title">UI アニメーション</string>
+    <string name="settings_animations_subtitle">画面遷移・気温変化・更新アイコンの動きを制御</string>
+    <string name="settings_adaptive_text_title">テキスト視認性強化</string>
+    <string name="settings_adaptive_text_subtitle">背景画像の上に暗めのオーバーレイを重ねて読みやすくします</string>
+    <string name="settings_theme">テーマ</string>
+    <string name="theme_system">システム</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
+
+    <string name="settings_language">言語</string>
+    <string name="lang_system">システム</string>
+    <string name="lang_zh">中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ja">日本語</string>
+
+    <string name="settings_wallpaper">背景画像</string>
+    <string name="settings_wallpaper_none">画像が選択されていません</string>
+    <string name="settings_wallpaper_selected">カスタム画像を選択済み</string>
+    <string name="settings_wallpaper_pick">ギャラリーから選択</string>
+    <string name="settings_wallpaper_remove">背景画像を削除</string>
+
+    <string name="settings_home_title">ホーム表示内容</string>
+    <string name="settings_home_subtitle">ホームに表示するカードを切り替え。並び替えはホーム画面下部から行えます</string>
+    <string name="settings_toggle_alerts_sub">公式警報とリスク通知を表示</string>
+    <string name="settings_toggle_hourly_sub">今後 24 時間を表示</string>
+    <string name="settings_toggle_air_sub">AQI と汚染物質濃度を表示</string>
+    <string name="settings_toggle_life_sub">服装・紫外線・運動・洗車などの目安を表示</string>
+    <string name="settings_toggle_astro_sub">日の出・日の入・月齢を表示</string>
+    <string name="settings_toggle_daily_title">週間予報</string>
+    <string name="settings_toggle_daily_sub">7 日間の天気傾向を表示</string>
+
+    <string name="settings_sync_title">同期</string>
+    <string name="settings_sync_subtitle">フォアグラウンド時は 10 分ごとに更新を試行します。ここはオフラインキャッシュ保持期間です</string>
+    <string name="settings_offline_hours">オフラインデータの保持：%1$d 時間</string>
+
+    <string name="settings_save_and_refresh">保存して更新</string>
+
+    <string name="settings_check_update">アップデートを確認</string>
+    <string name="update_idle_sub">現在 %1$s · GitHub Releases の最新版と比較</string>
+    <string name="update_up_to_date">最新バージョンです (%1$s)</string>
+    <string name="update_available_sub">新バージョン %1$s があります</string>
+    <string name="update_view_details">更新の詳細を見る</string>
+    <string name="update_open_releases">Releases ページを開く</string>
+    <string name="update_err_not_found">正式な GitHub Release はまだ公開されていません</string>
+    <string name="update_err_rate_limited">GitHub API の制限に達しました（HTTP 403）。しばらく待つか Releases ページを開いてください</string>
+    <string name="update_err_no_tag">バージョン番号を取得できませんでした。Releases をご確認ください</string>
+    <string name="update_err_generic">更新確認に失敗しました：%1$s</string>
+    <string name="update_err_network">ネットワークエラー</string>
+    <string name="update_dialog_title">新バージョン %1$s</string>
+    <string name="update_dialog_current">現在のバージョン %1$s</string>
+    <string name="update_dialog_published">公開日 %1$s</string>
+    <string name="update_dialog_no_notes">更新内容の記載はありません。詳細は GitHub Releases をご確認ください。</string>
+    <string name="update_dialog_later">あとで</string>
+    <string name="update_dialog_download">Releases でダウンロード</string>
+
+    <string name="settings_about">このアプリについて</string>
+    <string name="settings_about_sub">バージョン情報・作者・ライセンス・不具合報告</string>
+
+    <!-- About -->
+    <string name="about_title">このアプリについて</string>
+    <string name="about_version">バージョン %1$s (%2$d)</string>
+    <string name="about_author">作者</string>
+    <string name="about_repo">ソースリポジトリ</string>
+    <string name="about_license">ライセンス</string>
+    <string name="about_license_sub">MIT</string>
+    <string name="about_issues">フィードバックと不具合報告</string>
+    <string name="about_issues_sub">GitHub Issues で問題や提案を送信</string>
+</resources>

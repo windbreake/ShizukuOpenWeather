@@ -16,5 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "ShizukuOpenWeather"
 
-include(":apps:api")
 include(":apps:android")

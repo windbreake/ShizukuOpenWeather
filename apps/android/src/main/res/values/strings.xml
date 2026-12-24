@@ -1,3 +1,188 @@
 <resources>
     <string name="app_name">Shizuku Weather</string>
+
+    <!-- Common -->
+    <string name="common_back">Back</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_apply">Apply</string>
+    <string name="common_retry">Retry</string>
+    <string name="common_not_provided">N/A</string>
+    <string name="common_open_link">Open link</string>
+
+    <!-- Navigation -->
+    <string name="nav_weather">Weather</string>
+    <string name="nav_locations">Locations</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Dashboard -->
+    <string name="dash_refresh">Refresh weather</string>
+    <string name="dash_search">Search locations</string>
+    <string name="dash_open_settings">Open settings</string>
+    <string name="dash_observed">Observed %1$s</string>
+    <string name="dash_synced">Synced %1$s</string>
+    <string name="dash_local_cache">Local cache</string>
+    <string name="dash_high_low">H %1$d° · L %2$d°</string>
+    <string name="dash_source">Source: %1$s</string>
+    <string name="dash_customize_cards">Customize cards</string>
+
+    <!-- Dashboard Cards & Sections -->
+    <string name="card_alerts_title">Weather Alerts</string>
+    <string name="card_alerts_subtitle">Official warnings and risk tips</string>
+    <string name="card_details_title">Details</string>
+    <string name="card_details_subtitle">Feels like, humidity, wind, pressure, and visibility</string>
+    <string name="card_hourly_title">Hourly Forecast</string>
+    <string name="card_hourly_subtitle">Next 24 hours temperature and precipitation</string>
+    <string name="card_air_title">Air Quality</string>
+    <string name="card_air_subtitle">AQI index and pollutant levels</string>
+    <string name="card_life_title">Life Indices</string>
+    <string name="card_life_subtitle">Clothing, UV, exercise, car wash tips</string>
+    <string name="card_astronomy_title">Sun &amp; Moon</string>
+    <string name="card_astronomy_subtitle">Sunrise, sunset, and moon phase</string>
+    <string name="card_radar_title">Weather Radar</string>
+    <string name="card_radar_subtitle">Windy precipitation and wind layers</string>
+    <string name="card_daily_title">Forecast</string>
+    <string name="card_daily_subtitle">Multi-day temperature and precipitation trend</string>
+
+    <string name="section_details_title">Details</string>
+    <string name="section_details_subtitle">Current weather</string>
+    <string name="metric_high_low">High / Low</string>
+    <string name="metric_feels_like">Feels like</string>
+    <string name="metric_precip_chance">Precipitation</string>
+    <string name="metric_wind">Wind</string>
+    <string name="detail_humidity">Humidity %1$s</string>
+    <string name="detail_uv">UV %1$s</string>
+    <string name="detail_cloud_cover">Cloud %1$d%%</string>
+    <string name="detail_pressure">Pressure %1$s</string>
+    <string name="detail_visibility">Visibility %1$s</string>
+
+    <string name="alert_official">Official alert</string>
+    <string name="alert_estimated">Risk tip from forecast data</string>
+
+    <string name="section_hourly_subtitle">Swipe horizontally · Temperature trend</string>
+    <string name="section_air_unavailable">Air Quality N/A</string>
+    <string name="section_daily_subtitle">%1$d-day trend</string>
+    <string name="daily_rain_chance">Rain %1$d%%</string>
+    <string name="daily_precip_mm">Precip %1$s mm</string>
+    <string name="daily_precip_na">No precipitation data</string>
+    <string name="daily_wind">Wind %1$d km/h</string>
+
+    <string name="section_life_estimated_subtitle">Estimated clothing and outdoor tips from forecast</string>
+    <string name="section_astronomy_subtitle">Astronomy and moon phase</string>
+    <string name="metric_sunrise">Sunrise</string>
+    <string name="metric_sunset">Sunset</string>
+    <string name="metric_moon_phase">Moon phase</string>
+
+    <string name="section_radar_subtitle">Open Windy precipitation &amp; wind map in browser</string>
+    <string name="radar_action">View precipitation &amp; wind</string>
+
+    <!-- Card Editor -->
+    <string name="editor_title">Customize Home Cards</string>
+    <string name="editor_subtitle">Toggle tile cards and adjust their display order</string>
+    <string name="editor_reset">Reset to default</string>
+    <string name="editor_enabled">Enabled</string>
+    <string name="editor_disabled">Disabled</string>
+    <string name="editor_move_up">Move up</string>
+    <string name="editor_move_down">Move down</string>
+
+    <!-- Locations -->
+    <string name="locations_title">My Locations</string>
+    <string name="locations_subtitle">Search down to districts; global cities supported</string>
+    <string name="locations_locating">Getting current location…</string>
+    <string name="locations_use_current">Use current location</string>
+    <string name="locations_search_label">Search city, district, or region</string>
+    <string name="locations_search_results">Search Results</string>
+    <string name="locations_no_results">No matching locations found</string>
+    <string name="locations_saved">Saved</string>
+    <string name="locations_add">Add location</string>
+    <string name="locations_remove">Remove location</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Configure weather APIs, cards, appearance, and offline cache</string>
+
+    <string name="settings_api_title">Weather Data Source</string>
+    <string name="settings_api_subtitle">Choose an API; Open-Meteo works without a key, others require one</string>
+    <string name="provider_qweather">QWeather</string>
+    <string name="settings_provider_name">Source display name</string>
+    <string name="settings_qweather_host">QWeather API Host</string>
+    <string name="settings_qweather_key">QWeather API Key</string>
+    <string name="settings_key_encrypted_local">Encrypted locally on device; never written to repo</string>
+    <string name="settings_owm_key">OpenWeatherMap API Key</string>
+    <string name="settings_owm_helper">Requires Current Weather, 5-day forecast, and Air Pollution API; encrypted locally</string>
+    <string name="settings_weatherapi_key">WeatherAPI.com API Key</string>
+    <string name="settings_amap_key">AMap Web API Key (Optional)</string>
+    <string name="settings_amap_helper">Leave blank to use free Open-Meteo global location search</string>
+
+    <string name="settings_appearance_title">Appearance &amp; Cards</string>
+    <string name="settings_appearance_subtitle">Adjust card opacity, theme, language, wallpaper, and animations</string>
+    <string name="settings_frost_title">Translucent cards</string>
+    <string name="settings_frost_subtitle">Enable to adjust the opacity slider below</string>
+    <string name="settings_card_opacity">Card opacity %1$d%%</string>
+    <string name="settings_animations_title">UI animations</string>
+    <string name="settings_animations_subtitle">Control transitions, temperature changes, and refresh motion</string>
+    <string name="settings_adaptive_text_title">Text contrast boost</string>
+    <string name="settings_adaptive_text_subtitle">Darken overlay over custom wallpapers for readability</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <string name="settings_language">Language</string>
+    <string name="lang_system">System</string>
+    <string name="lang_zh">中文</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ja">日本語</string>
+
+    <string name="settings_wallpaper">Background image</string>
+    <string name="settings_wallpaper_none">No image selected</string>
+    <string name="settings_wallpaper_selected">Custom image selected</string>
+    <string name="settings_wallpaper_pick">Choose from gallery</string>
+    <string name="settings_wallpaper_remove">Remove background image</string>
+
+    <string name="settings_home_title">Home Content</string>
+    <string name="settings_home_subtitle">Toggle cards shown on home; reorder them from the home screen</string>
+    <string name="settings_toggle_alerts_sub">Show official warnings and risk tips</string>
+    <string name="settings_toggle_hourly_sub">Show next 24 hours</string>
+    <string name="settings_toggle_air_sub">Show AQI and pollutant levels</string>
+    <string name="settings_toggle_life_sub">Show clothing, UV, exercise, and car wash tips</string>
+    <string name="settings_toggle_astro_sub">Show sunrise, sunset, and moon phase</string>
+    <string name="settings_toggle_daily_title">7-Day Forecast</string>
+    <string name="settings_toggle_daily_sub">Show 7-day weather trend</string>
+
+    <string name="settings_sync_title">Sync</string>
+    <string name="settings_sync_subtitle">Attempts refresh every 10 min in foreground; this controls offline fallback</string>
+    <string name="settings_offline_hours">Keep offline data for %1$d h</string>
+
+    <string name="settings_save_and_refresh">Save &amp; Refresh</string>
+
+    <string name="settings_check_update">Check for Updates</string>
+    <string name="update_idle_sub">Current %1$s · Compare with GitHub Releases</string>
+    <string name="update_up_to_date">Already up to date (%1$s)</string>
+    <string name="update_available_sub">New version available: %1$s</string>
+    <string name="update_view_details">View update details</string>
+    <string name="update_open_releases">Open Releases page</string>
+    <string name="update_err_not_found">No official GitHub Release published yet</string>
+    <string name="update_err_rate_limited">GitHub API rate limit reached (HTTP 403). Please try again later or open Releases</string>
+    <string name="update_err_no_tag">No release version found. Please check GitHub Releases</string>
+    <string name="update_err_generic">Update check failed: %1$s</string>
+    <string name="update_err_network">Network error</string>
+    <string name="update_dialog_title">New Version %1$s</string>
+    <string name="update_dialog_current">Current version %1$s</string>
+    <string name="update_dialog_published">Released %1$s</string>
+    <string name="update_dialog_no_notes">No release notes provided. Please check GitHub Releases for details.</string>
+    <string name="update_dialog_later">Later</string>
+    <string name="update_dialog_download">Download on Releases</string>
+
+    <string name="settings_about">About</string>
+    <string name="settings_about_sub">Version, author, license, and issue tracker</string>
+
+    <!-- About -->
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s (%2$d)</string>
+    <string name="about_author">Author</string>
+    <string name="about_repo">Source Repository</string>
+    <string name="about_license">Open Source License</string>
+    <string name="about_license_sub">MIT</string>
+    <string name="about_issues">Feedback &amp; Bug Reports</string>
+    <string name="about_issues_sub">Report issues or suggestions on GitHub Issues</string>
 </resources>

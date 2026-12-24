@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
+import android.location.Geocoder
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Bundle
@@ -20,7 +21,9 @@ internal class DeviceLocationSource(context: Context) {
     private val appContext = context.applicationContext
     private val locationManager = appContext.getSystemService(LocationManager::class.java)
 
-    suspend fun currentLocation(): LocationResult {
+    suspend fun currentLocation(
+        reverseGeocode: suspend (Double, Double) -> LocationResult? = { _, _ -> null },
+    ): LocationResult {
         val fineGranted = ContextCompat.checkSelfPermission(
             appContext,
             Manifest.permission.ACCESS_FINE_LOCATION,
@@ -47,10 +50,42 @@ internal class DeviceLocationSource(context: Context) {
             LocationManager.NETWORK_PROVIDER -> "网络辅助定位"
             else -> "系统融合定位"
         }
-        return LocationResult(
-            key = "device-current",
+        val resolved = reverseGeocode(location.latitude, location.longitude)
+        return resolved ?: systemReverseGeocode(location) ?: LocationResult(
+            key = "device-current-${location.latitude.toBits()}-${location.longitude.toBits()}",
             label = "当前位置",
             subtitle = "$providerLabel · ${"%.4f".format(Locale.US, location.latitude)}, ${"%.4f".format(Locale.US, location.longitude)}",
+            latitude = location.latitude,
+            longitude = location.longitude,
+        )
+    }
+
+    @Suppress("DEPRECATION")
+    private fun systemReverseGeocode(location: Location): LocationResult? {
+        if (!Geocoder.isPresent()) return null
+        val address = runCatching {
+            Geocoder(appContext, Locale.getDefault())
+                .getFromLocation(location.latitude, location.longitude, 1)
+                ?.firstOrNull()
+        }.getOrNull() ?: return null
+        val district = address.subLocality?.takeIf { it.isNotBlank() }
+            ?: address.locality?.takeIf { it.isNotBlank() }
+            ?: address.subAdminArea?.takeIf { it.isNotBlank() }
+            ?: return null
+        val country = address.countryName.orEmpty()
+        val label = if (country == "中国" && !district.endsWith("区") && !district.endsWith("县")) {
+            "${district}区"
+        } else {
+            district
+        }
+        return LocationResult(
+            key = "geocoder-${location.latitude.toBits()}-${location.longitude.toBits()}",
+            label = label,
+            subtitle = listOf(address.subAdminArea, address.adminArea, country)
+                .filterNotNull()
+                .filter(String::isNotBlank)
+                .distinct()
+                .joinToString(" · "),
             latitude = location.latitude,
             longitude = location.longitude,
         )

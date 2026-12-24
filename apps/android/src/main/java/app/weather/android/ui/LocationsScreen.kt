@@ -34,7 +34,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.weather.android.R
 import app.weather.android.WeatherUiState
 import app.weather.android.model.LocationResult
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -70,15 +72,18 @@ internal fun LocationsScreen(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回")
+                    Icon(
+                        Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = stringResource(R.string.common_back),
+                    )
                 }
                 Text(
-                    "我的地点",
+                    stringResource(R.string.locations_title),
                     style = MaterialTheme.typography.headlineLarge,
                 )
             }
             Text(
-                "搜索可精确到区县，海外城市同样支持",
+                stringResource(R.string.locations_subtitle),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
@@ -96,13 +101,13 @@ internal fun LocationsScreen(
                     Icon(Icons.Rounded.MyLocation, contentDescription = null)
                 }
                 Spacer(Modifier.width(8.dp))
-                Text(if (state.locating) "正在获取当前位置" else "使用当前位置")
+                Text(stringResource(if (state.locating) R.string.locations_locating else R.string.locations_use_current))
             }
             OutlinedTextField(
                 value = state.locationQuery,
                 onValueChange = onQueryChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("搜索城市、区县或地区") },
+                label = { Text(stringResource(R.string.locations_search_label)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 trailingIcon = {
                     if (state.searchLoading) {
@@ -120,7 +125,7 @@ internal fun LocationsScreen(
         if (state.locationQuery.trim().length >= 2) {
             item {
                 Text(
-                    "搜索结果",
+                    stringResource(R.string.locations_search_results),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(top = 8.dp),
                 )
@@ -128,7 +133,7 @@ internal fun LocationsScreen(
             if (!state.searchLoading && state.searchResults.isEmpty()) {
                 item {
                     Text(
-                        "暂未找到匹配地区",
+                        stringResource(R.string.locations_no_results),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -139,7 +144,7 @@ internal fun LocationsScreen(
                     selected = false,
                     action = {
                         IconButton(onClick = { onAdd(location) }) {
-                            Icon(Icons.Rounded.Add, contentDescription = "添加地点")
+                            Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.locations_add))
                         }
                     },
                     onClick = { onAdd(location) },
@@ -148,7 +153,7 @@ internal fun LocationsScreen(
         } else {
             item {
                 Text(
-                    "已保存",
+                    stringResource(R.string.locations_saved),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(top = 8.dp),
                 )
@@ -159,7 +164,7 @@ internal fun LocationsScreen(
                     selected = state.selectedLocation.key == location.key,
                     action = {
                         IconButton(onClick = { onRemove(location) }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "删除地点")
+                            Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.locations_remove))
                         }
                     },
                     onClick = { onSelect(location) },

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,10 +34,17 @@ internal fun WeatherCard(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    val cardModifier = if (LocalWeatherAnimations.current) {
+        modifier.fillMaxWidth().animateContentSize()
+    } else {
+        modifier.fillMaxWidth()
+    }
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = cardModifier,
         shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = opacity),
+        color = MaterialTheme.colorScheme.surface.copy(
+            alpha = if (LocalWeatherFrostEnabled.current) opacity.coerceIn(0.45f, 1f) else 1f,
+        ),
         tonalElevation = 1.dp,
         shadowElevation = 1.dp,
     ) {
